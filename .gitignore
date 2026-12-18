@@ -1,0 +1,20 @@
+node_modules/
+.env
+.env.*
+!.env.example
+
+# This repo ships a known, rehearsed demo state on purpose: the
+# populated database (known seeded accounts/departments) and the
+# self-signed localhost TLS certs are committed, NOT ignored, so the
+# demo runs identically on any machine. Only runtime-generated
+# evidence/logs from each session are ignored below.
+evidence/*
+!evidence/.gitkeep
+!evidence/authentication-baseline.txt
+!evidence/authorization-baseline.txt
+!evidence/nmap-reconnaissance.txt
+!evidence/demo-credentials.txt
+
+.DS_Store
+package-lock.js
+package.js

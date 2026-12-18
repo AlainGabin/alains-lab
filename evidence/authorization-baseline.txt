@@ -1,0 +1,9 @@
+HTTP/1.1 403 Forbidden
+Content-Type: application/json; charset=utf-8
+Content-Length: 25
+ETag: W/"19-nRBdNN7VR55ywS/Y/sX+OwqwXgk"
+Date: Thu, 10 Dec 2026 20:09:42 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Access denied"}

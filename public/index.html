@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Alains Internal Portal</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar">Alains Internal &mdash; Employee Portal</div>
+<div class="wrap">
+  <h1>Sign in</h1>
+  <label>Username</label>
+  <input type="text" id="username" autocomplete="username">
+  <label>Password</label>
+  <input type="password" id="password" autocomplete="current-password">
+  <div id="error" class="error"></div>
+  <button onclick="login()">Sign in</button>
+</div>
+<script>
+async function login() {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+  const errEl = document.getElementById('error');
+  errEl.textContent = '';
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.token) {
+      errEl.textContent = data.error || 'Login failed';
+      return;
+    }
+    localStorage.setItem('token', data.token);
+    location.href = 'dashboard.html';
+  } catch (e) {
+    errEl.textContent = 'Could not reach server.';
+  }
+}
+document.getElementById('password').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') login();
+});
+</script>
+</body>
+</html>

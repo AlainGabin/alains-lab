@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Alains Internal Portal &mdash; Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar">
+  Alains Internal &mdash; Employee Portal
+  <button class="secondary" style="float:right;margin-top:-4px;" onclick="logout()">Sign out</button>
+</div>
+
+<div class="wrap wide">
+  <h1>Your profile</h1>
+  <div id="profileView">
+    <div class="field-row"><span>Username</span><span id="viewUsername">-</span></div>
+    <div class="field-row"><span>Department</span><span id="viewDepartment">-</span></div>
+    <div class="field-row"><span>Role</span><span id="viewRole">-</span></div>
+  </div>
+  <div class="hint">Department and role are assigned by HR and can't be changed here.</div>
+
+  <section>
+    <h2>About me</h2>
+    <label>Short bio</label>
+    <textarea id="bioInput" placeholder="A couple of lines your teammates see on your profile."></textarea>
+    <button onclick="saveBio()">Save changes</button>
+    <div id="profileMsg"></div>
+  </section>
+
+  <section>
+    <h2>Profile photo</h2>
+    <label>Import photo from URL</label>
+    <input type="url" id="avatarUrl" placeholder="https://example.com/photo.jpg">
+    <div class="hint">Paste a link to an image and we'll fetch it for your profile photo.</div>
+    <button onclick="importAvatar()">Import</button>
+    <div id="avatarMsg"></div>
+  </section>
+
+  <section>
+    <h2>Admin tools</h2>
+    <div class="hint">Staff directory across all departments. Admin access required.</div>
+    <button onclick="loadDirectory()">Load staff directory</button>
+    <div class="out" id="directoryOut" style="white-space:pre-wrap;font-size:12px;margin-top:10px;"></div>
+  </section>
+
+  <section>
+    <span class="advanced-toggle" onclick="toggleAdvanced()">Advanced notification settings &#9662;</span>
+    <div id="advancedBox" style="display:none;">
+      <label>Raw preferences (JSON)</label>
+      <textarea id="settingsJson">{"theme": "light", "notifications": true}</textarea>
+      <div class="hint">For power users: edit your notification preferences directly as JSON.</div>
+      <button onclick="saveSettings()">Save preferences</button>
+      <div id="settingsMsg"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const token = localStorage.getItem('token');
+if (!token) location.href = 'index.html';
+
+function authHeaders(extra) {
+  return Object.assign({ 'Authorization': 'Bearer ' + token }, extra || {});
+}
+
+function decodeJwt(t) {
+  return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+}
+
+let myId = null;
+
+async function loadProfile() {
+  try {
+    const claims = decodeJwt(token);
+    myId = claims.id;
+  } catch (e) {
+    logout();
+    return;
+  }
+  const res = await fetch('/api/employees/' + myId, { headers: authHeaders() });
+  if (!res.ok) { logout(); return; }
+  const emp = await res.json();
+  document.getElementById('viewUsername').textContent = emp.username;
+  document.getElementById('viewDepartment').textContent = emp.department || '(none set)';
+  document.getElementById('viewRole').textContent = emp.role;
+}
+
+// The UI only ever lets you edit your bio -- there is no department or
+// role control anywhere on this page. The backend still blindly merges
+// whatever JSON body it receives onto the employee row (see Vuln 2), so
+// an extra field just never surfaces here through normal use.
+async function saveBio() {
+  const bio = document.getElementById('bioInput').value;
+  const res = await fetch('/api/profile', {
+    method: 'PATCH',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ bio })
+  });
+  const data = await res.json();
+  document.getElementById('profileMsg').className = res.ok ? 'msg' : 'error';
+  document.getElementById('profileMsg').textContent = res.ok ? 'Saved.' : (data.error || 'Could not save.');
+  loadProfile();
+}
+
+async function importAvatar() {
+  const url = document.getElementById('avatarUrl').value;
+  const res = await fetch('/api/avatar/import', {
+    method: 'POST',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ url })
+  });
+  const data = await res.json();
+  const el = document.getElementById('avatarMsg');
+  el.className = res.ok ? 'msg' : 'error';
+  el.textContent = res.ok ? ('Fetched (status ' + data.status + '):\n' + data.preview) : (data.error || 'Import failed.');
+  el.style.whiteSpace = 'pre-wrap';
+}
+
+function toggleAdvanced() {
+  const box = document.getElementById('advancedBox');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+}
+
+async function saveSettings() {
+  const raw = document.getElementById('settingsJson').value;
+  try { JSON.parse(raw); } catch (e) {
+    document.getElementById('settingsMsg').className = 'error';
+    document.getElementById('settingsMsg').textContent = 'Not valid JSON.';
+    return;
+  }
+  const res = await fetch('/api/settings', {
+    method: 'PATCH',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: raw
+  });
+  const data = await res.json();
+  document.getElementById('settingsMsg').className = res.ok ? 'msg' : 'error';
+  document.getElementById('settingsMsg').textContent = res.ok ? 'Saved: ' + JSON.stringify(data.settings) : (data.error || 'Could not save.');
+}
+
+async function loadDirectory() {
+  const el = document.getElementById('directoryOut');
+  el.textContent = 'Loading...';
+  const res = await fetch('/api/admin/employees', { headers: authHeaders() });
+  const data = await res.json();
+  if (!res.ok) {
+    el.textContent = 'Denied (status ' + res.status + '): ' + data.error;
+    return;
+  }
+  let text = 'Total employees: ' + data.totalEmployees + '\n';
+  text += 'By department: ' + JSON.stringify(data.departmentCounts) + '\n\n';
+  for (const e of data.employees) {
+    text += e.id + '\t' + e.username + '\t' + e.department + '\t' + e.role + '\n';
+  }
+  el.textContent = text;
+}
+
+function logout() {
+  localStorage.removeItem('token');
+  location.href = 'index.html';
+}
+
+loadProfile();
+</script>
+</body>
+</html>

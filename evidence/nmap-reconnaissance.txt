@@ -1,0 +1,44 @@
+# Nmap 7.993 scan initiated Thu Dec 10 22:36:27 2026 as: nmap -sV -p 3443 -oN evidence/nmap-reconnaissance.txt 127.0.0.1
+Nmap scan report for localhost (127.0.0.1)
+Host is up (0.000072s latency).
+
+PORT     STATE SERVICE            VERSION
+3443/tcp open  ssl/ov-nnm-websrv?
+1 service unrecognized despite returning data. If you know the service/version, please submit the following fingerprint at https://nmap.org/cgi-bin/submit.cgi?new-service :
+SF-Port3443-TCP:V=7.993%T=SSL%I=7%D=12/10%Time=6B1B1B67%P=x86_64-apple-dar
+SF:win21.6.0%r(GetRequest,114,"HTTP/1\.1\x20200\x20OK\r\nContent-Type:\x20
+SF:application/json;\x20charset=utf-8\r\nContent-Length:\x2092\r\nETag:\x2
+SF:0W/\"5c-IcSWperh/oenyihl7Y8vgS3Q/bQ\"\r\nDate:\x20Thu,\x2010\x20Dec\x20
+SF:2026\x2021:36:39\x20GMT\r\nConnection:\x20close\r\n\r\n{\"application\"
+SF::\"Alains-lab\",\"status\":\"online\",\"protocol\":\"https\",\"data\":\
+SF:"here\x20is\x20your\x20data\"}")%r(HTTPOptions,B4,"HTTP/1\.1\x20200\x20
+SF:OK\r\nAllow:\x20GET,\x20HEAD\r\nContent-Length:\x209\r\nContent-Type:\x
+SF:20text/plain\r\nX-Content-Type-Options:\x20nosniff\r\nDate:\x20Thu,\x20
+SF:10\x20Dec\x202026\x2021:36:44\x20GMT\r\nConnection:\x20close\r\n\r\nGET
+SF:,\x20HEAD")%r(RTSPRequest,B4,"HTTP/1\.1\x20200\x20OK\r\nAllow:\x20GET,\
+SF:x20HEAD\r\nContent-Length:\x209\r\nContent-Type:\x20text/plain\r\nX-Con
+SF:tent-Type-Options:\x20nosniff\r\nDate:\x20Thu,\x2010\x20Dec\x202026\x20
+SF:21:36:44\x20GMT\r\nConnection:\x20close\r\n\r\nGET,\x20HEAD")%r(RPCChec
+SF:k,2F,"HTTP/1\.1\x20400\x20Bad\x20Request\r\nConnection:\x20close\r\n\r\
+SF:n")%r(DNSVersionBindReqTCP,2F,"HTTP/1\.1\x20400\x20Bad\x20Request\r\nCo
+SF:nnection:\x20close\r\n\r\n")%r(DNSStatusRequestTCP,2F,"HTTP/1\.1\x20400
+SF:\x20Bad\x20Request\r\nConnection:\x20close\r\n\r\n")%r(Help,2F,"HTTP/1\
+SF:.1\x20400\x20Bad\x20Request\r\nConnection:\x20close\r\n\r\n")%r(SSLSess
+SF:ionReq,2F,"HTTP/1\.1\x20400\x20Bad\x20Request\r\nConnection:\x20close\r
+SF:\n\r\n")%r(TerminalServerCookie,2F,"HTTP/1\.1\x20400\x20Bad\x20Request\
+SF:r\nConnection:\x20close\r\n\r\n")%r(TLSSessionReq,2F,"HTTP/1\.1\x20400\
+SF:x20Bad\x20Request\r\nConnection:\x20close\r\n\r\n")%r(Kerberos,2F,"HTTP
+SF:/1\.1\x20400\x20Bad\x20Request\r\nConnection:\x20close\r\n\r\n")%r(SMBP
+SF:rogNeg,2F,"HTTP/1\.1\x20400\x20Bad\x20Request\r\nConnection:\x20close\r
+SF:\n\r\n")%r(X11Probe,2F,"HTTP/1\.1\x20400\x20Bad\x20Request\r\nConnectio
+SF:n:\x20close\r\n\r\n")%r(FourOhFourRequest,18B,"HTTP/1\.1\x20404\x20Not\
+SF:x20Found\r\nContent-Security-Policy:\x20default-src\x20'none'\r\nX-Cont
+SF:ent-Type-Options:\x20nosniff\r\nContent-Type:\x20text/html;\x20charset=
+SF:utf-8\r\nContent-Length:\x20174\r\nDate:\x20Thu,\x2010\x20Dec\x202026\x
+SF:2021:36:44\x20GMT\r\nConnection:\x20close\r\n\r\n<!DOCTYPE\x20html>\n<h
+SF:tml\x20lang=\"en\">\n<head>\n<meta\x20charset=\"utf-8\">\n<title>Error<
+SF:/title>\n</head>\n<body>\n<pre>Cannot\x20GET\x20/nice%20ports%2C/Tri%6E
+SF:ity\.txt%2ebak</pre>\n</body>\n</html>\n");
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+# Nmap done at Thu Dec 10 22:36:44 2026 -- 1 IP address (1 host up) scanned in 17.52 seconds
